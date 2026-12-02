@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use server";
 
 import { httpClient } from "@/lib/axios/httpClient";
@@ -56,12 +57,13 @@ export const deleteExpenseCategory = async (id: string) => {
 
 // ── Expenses ─────────────────────────────────────────────────────────
 
+// Mutations return { success: false, message } instead of throwing, because
+// server actions hide thrown error messages in production
 export const createExpense = async (payload: ICreateExpensePayload) => {
   try {
     return await httpClient.post<IExpense>("/expenses", payload);
-  } catch (error) {
-    console.error("Error creating expense:", error);
-    throw error;
+  } catch (error: any) {
+    return { success: false, message: error?.response?.data?.message || "Failed to add expense", data: null };
   }
 };
 
@@ -77,9 +79,8 @@ export const getMyExpenses = async (queryParams?: Record<string, string>) => {
 export const updateExpense = async (id: string, payload: IUpdateExpensePayload) => {
   try {
     return await httpClient.patch<IExpense>(`/expenses/${id}`, payload);
-  } catch (error) {
-    console.error("Error updating expense:", error);
-    throw error;
+  } catch (error: any) {
+    return { success: false, message: error?.response?.data?.message || "Failed to update expense", data: null };
   }
 };
 

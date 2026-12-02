@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { getCategoryById } from "@/services/category.services";
+import { getCategoryById } from "@/services/public.services";
 import { ICategory } from "@/types/category.types";
 import CategoryCircleRow from "@/components/modules/Category/CategoryCircleRow";
 

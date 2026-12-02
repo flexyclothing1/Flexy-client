@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { getHomePromo } from "@/services/homePromo.services";
+import { getHomePromo } from "@/services/public.services";
 
 // Scrolling announcement line + wide promo banner, both set from
 // Dashboard → Pages → Home. Either part hides when empty or switched off.

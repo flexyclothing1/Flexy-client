@@ -8,6 +8,8 @@ const BASE_API_URL =
 export interface IRagQueryPayload {
   query: string;
   limit?: number;
+  // Earlier turns of the chat, oldest first, so follow-ups make sense
+  history?: { role: "user" | "assistant"; content: string }[];
 }
 
 export interface IRagSource {

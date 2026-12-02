@@ -7,16 +7,24 @@ import { format } from "date-fns";
 
 export const expenseColumns: ColumnDef<IExpense>[] = [
   {
+    accessorKey: "date",
+    header: "Date",
+    cell: ({ row }) => (
+      <div className="whitespace-nowrap text-xs text-muted-foreground">{format(new Date(row.original.date), "MMM d, yyyy")}</div>
+    ),
+  },
+  {
+    accessorKey: "referenceNo",
+    header: "Reference",
+    cell: ({ row }) => <span className="font-mono text-xs font-bold">{row.original.referenceNo}</span>,
+  },
+  {
     accessorKey: "name",
     header: "Expense",
     cell: ({ row }) => (
       <div className="flex flex-col">
-        <span className="font-semibold">{row.getValue("name")}</span>
-        {row.original.note && (
-          <span className="text-xs text-muted-foreground max-w-[220px] truncate">
-            {row.original.note}
-          </span>
-        )}
+        <span className="font-semibold">{row.original.name}</span>
+        {row.original.note && <span className="max-w-[220px] truncate text-xs text-muted-foreground">{row.original.note}</span>}
       </div>
     ),
   },
@@ -30,19 +38,18 @@ export const expenseColumns: ColumnDef<IExpense>[] = [
     ),
   },
   {
-    accessorKey: "price",
+    accessorKey: "amount",
     header: "Amount",
-    cell: ({ row }) => (
-      <div className="font-bold">৳{Number(row.getValue("price")).toFixed(2)}</div>
-    ),
+    cell: ({ row }) => <div className="font-bold">৳{Number(row.original.amount).toFixed(2)}</div>,
   },
   {
-    accessorKey: "date",
-    header: "Date",
-    cell: ({ row }) => (
-      <div className="text-xs text-muted-foreground">
-        {format(new Date(row.getValue("date")), "MMM d, yyyy")}
-      </div>
-    ),
+    id: "account",
+    header: "Account",
+    cell: ({ row }) => <span className="text-xs">{row.original.account?.name ?? "—"}</span>,
+  },
+  {
+    id: "warehouse",
+    header: "Warehouse",
+    cell: ({ row }) => <span className="text-xs">{row.original.warehouse?.name ?? "—"}</span>,
   },
 ];

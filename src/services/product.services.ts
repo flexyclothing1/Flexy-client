@@ -195,12 +195,16 @@ export async function getProductById(id: string) {
 
 export async function getProductBySlug(slug: string) {
   try {
+    // The product page is the most visited page: keep the product for up to a
+    // minute instead of asking the backend on every visit. Saving a product
+    // in the dashboard clears the "products" tag, so edits show at once;
+    // stock sold meanwhile is still checked when the order is placed.
     const res = await fetch(`${BASE_API_URL}/products/slug/${slug}`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
       },
-      cache: "no-store",
+      next: { revalidate: 60, tags: ["products"] },
     });
 
     const result = await res.json();

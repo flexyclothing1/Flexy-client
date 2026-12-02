@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Download, Eye, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import SectionTitle from "@/components/shared/SectionTitle";
-import { getSampleWorks } from "@/services/sampleWork.services";
+import { getSampleWorks } from "@/services/public.services";
 import {
   formatFileSize,
   pdfCoverUrl,

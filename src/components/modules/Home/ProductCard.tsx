@@ -1,104 +1,179 @@
 "use client";
 
-import { IProduct } from "@/components/modules/Admin/Product/productColumns";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Package } from "lucide-react";
+import { ChevronLeft, ChevronRight, Package } from "lucide-react";
+import { IProduct } from "@/components/modules/Admin/Product/productColumns";
 import { productToGtmItem, pushEcommerceEvent } from "@/lib/gtm";
+import { cn } from "@/lib/utils";
 
-interface ProductCardProps {
-  product: IProduct;
-}
+const SWIPE_PX = 40;
+// While the mouse rests on a card, the images play in a loop at this pace
+const HOVER_SLIDE_MS = 1200;
+const SIZES =
+  "(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw";
 
-export default function ProductCard({ product }: ProductCardProps) {
-  const discount =
-    product.regularPrice > product.sellPrice
-      ? Math.round(
-          ((product.regularPrice - product.sellPrice) / product.regularPrice) *
-            100,
-        )
-      : 0;
+const formatPrice = (value: number) =>
+  `Tk ${value.toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+
+// Storefront product card: tall image, name and price underneath.
+// Desktop: hovering plays every image in a loop (second image first) and
+// shows two arrows to step through them. Phone: swipe the image sideways.
+export default function ProductCard({ product }: { product: IProduct }) {
+  const href = `/products/${product.slug}`;
+  const images = product.images || [];
+  const count = images.length;
+  const hasDiscount = product.regularPrice > product.sellPrice;
+
+  const [index, setIndex] = useState(0);
+  // Images are only mounted once they are about to be shown, so a grid of
+  // cards doesn't download every gallery image up front.
+  const [mounted, setMounted] = useState(Math.min(count, 2));
+  const touchX = useRef<number | null>(null);
+  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const show = (next: number) => {
+    const i = (next + count) % count;
+    setIndex(i);
+    setMounted((m) => Math.max(m, Math.min(count, i + 2)));
+  };
+
+  // Hover slideshow: next image every HOVER_SLIDE_MS, wrapping to the first
+  const stopLoop = () => {
+    if (timer.current) clearInterval(timer.current);
+    timer.current = null;
+  };
+  const startLoop = () => {
+    stopLoop();
+    setMounted(count); // the loop will reach every image, so load them now
+    timer.current = setInterval(
+      () => setIndex((current) => (current + 1) % count),
+      HOVER_SLIDE_MS,
+    );
+  };
+  useEffect(() => stopLoop, []);
+
+  // An arrow click restarts the timer so the chosen image stays a full beat
+  const step = (e: React.MouseEvent, dir: 1 | -1) => {
+    e.preventDefault();
+    e.stopPropagation();
+    show(index + dir);
+    startLoop();
+  };
+
+  const track = () => pushEcommerceEvent("select_item", [productToGtmItem(product)]);
 
   return (
-    <Link
-      href={`/products/${product.slug}`}
-      className="block h-full"
-      onClick={() => pushEcommerceEvent("select_item", [productToGtmItem(product)])}
-    >
-      <Card className="group relative overflow-hidden rounded-2xl border-none bg-card shadow-sm ring-1 ring-black/5 transition-all duration-300 hover:shadow-xl hover:-translate-y-1 h-full flex flex-col py-0 gap-0">
-        {/* Image Container — bleeds to the card edge for a cleaner, premium look */}
-        <div className="relative aspect-square w-full overflow-hidden bg-muted/50 dark:bg-slate-800">
-          {product.images && product.images.length > 0 ? (
-            <>
+    <div className="group flex h-full flex-col">
+      <div
+        className="relative aspect-2/3 w-full touch-pan-y overflow-hidden bg-muted"
+        onMouseEnter={() => {
+          // Touch screens fire a fake mouseenter on tap; only real hovers count
+          if (count < 2 || !window.matchMedia("(hover: hover)").matches) return;
+          show(1);
+          startLoop();
+        }}
+        onMouseLeave={() => {
+          stopLoop();
+          if (count > 1) setIndex(0);
+        }}
+        onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
+        onTouchEnd={(e) => {
+          if (touchX.current === null || count < 2) return;
+          const dx = e.changedTouches[0].clientX - touchX.current;
+          touchX.current = null;
+          if (Math.abs(dx) > SWIPE_PX) show(index + (dx < 0 ? 1 : -1));
+        }}
+      >
+        <Link href={href} onClick={track} aria-label={product.name} className="absolute inset-0">
+          {count > 0 ? (
+            images.slice(0, mounted).map((src, i) => (
               <Image
-                src={product.images[0]}
-                alt={product.name}
+                key={src + i}
+                src={src}
+                alt={i === 0 ? product.name : ""}
                 fill
-                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                className="object-cover transition-transform duration-500 group-hover:scale-105"
+                sizes={SIZES}
+                className={cn(
+                  "object-cover transition-opacity duration-500",
+                  i === index ? "opacity-100" : "opacity-0",
+                )}
               />
-              {/* Second image fades in on hover */}
-              {product.images[1] && (
-                <Image
-                  src={product.images[1]}
-                  alt=""
-                  fill
-                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                  className="object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-                />
-              )}
-            </>
+            ))
           ) : (
-            <div className="flex h-full w-full items-center justify-center">
-              <Package className="h-12 w-12 text-muted-foreground" />
-            </div>
+            <span className="flex h-full w-full items-center justify-center">
+              <Package className="h-10 w-10 text-muted-foreground/40" />
+            </span>
           )}
+        </Link>
 
-          {/* Badges */}
-          <div className="absolute left-3 top-3 flex flex-col gap-2">
-            {discount > 0 && (
-              <Badge className="bg-destructive/90 text-white font-semibold shadow-sm">
-                -{discount}%
-              </Badge>
-            )}
-            {product.stock === 0 && (
-              <Badge
-                variant="secondary"
-                className="bg-background/90 backdrop-blur-sm shadow-sm"
-              >
-                Out of Stock
-              </Badge>
-            )}
-          </div>
+        {/* Labels */}
+        <div className="pointer-events-none absolute left-2 top-2 flex flex-col gap-1">
+          {product.stock === 0 && (
+            <span className="bg-background/90 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-foreground">
+              Sold out
+            </span>
+          )}
+          {hasDiscount && (
+            <span className="bg-destructive px-2 py-0.5 text-[11px] font-medium text-white">
+              -{Math.round(((product.regularPrice - product.sellPrice) / product.regularPrice) * 100)}%
+            </span>
+          )}
         </div>
 
-        <CardContent className="flex flex-1 flex-col gap-2 p-4">
-          <h3 className="line-clamp-2 text-sm font-bold leading-snug tracking-tight group-hover:text-primary transition-colors">
-            {product.name}
-          </h3>
+        {count > 1 && (
+          <>
+            {/* Arrows: on hover with a mouse, hidden on touch screens */}
+            <button
+              type="button"
+              aria-label="Previous image"
+              onClick={(e) => step(e, -1)}
+              className="absolute left-2 top-1/2 hidden h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-background/90 text-foreground opacity-0 shadow transition-opacity hover:bg-background group-hover:opacity-100 [@media(hover:hover)]:flex"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              aria-label="Next image"
+              onClick={(e) => step(e, 1)}
+              className="absolute right-2 top-1/2 hidden h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-background/90 text-foreground opacity-0 shadow transition-opacity hover:bg-background group-hover:opacity-100 [@media(hover:hover)]:flex"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
 
-          <div className="flex flex-wrap items-baseline gap-2">
-            <span className="text-lg font-black text-primary leading-none tracking-tight">
-              ৳{product.sellPrice.toFixed(2)}
+            {/* Dots: which image is showing */}
+            <div className="pointer-events-none absolute bottom-2 left-1/2 flex -translate-x-1/2 gap-1">
+              {images.map((_, i) => (
+                <span
+                  key={i}
+                  className={cn(
+                    "h-1.5 rounded-full bg-white shadow transition-all",
+                    i === index ? "w-4" : "w-1.5 opacity-60",
+                  )}
+                />
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+
+      <Link href={href} onClick={track} className="mt-3 flex flex-1 flex-col gap-1">
+        <h3 className="line-clamp-2 text-sm leading-snug text-foreground underline-offset-4 group-hover:underline md:text-[15px]">
+          {product.name}
+        </h3>
+        <div className="flex flex-wrap items-baseline gap-x-2 text-xs md:text-sm">
+          <span className="text-muted-foreground">{formatPrice(product.sellPrice)}</span>
+          {hasDiscount && (
+            <span className="text-muted-foreground/70 line-through">
+              {formatPrice(product.regularPrice)}
             </span>
-            {discount > 0 && (
-              <span className="text-xs text-muted-foreground line-through leading-none">
-                ৳{product.regularPrice.toFixed(2)}
-              </span>
-            )}
-          </div>
-
-          <Button
-            variant="default"
-            className="mt-1 w-full text-xs font-bold rounded-xl h-9 transition-all duration-300 shadow-sm group-hover:shadow-md group-hover:bg-primary/90"
-          >
-            View Details
-          </Button>
-        </CardContent>
-      </Card>
-    </Link>
+          )}
+        </div>
+      </Link>
+    </div>
   );
 }

@@ -111,11 +111,12 @@ export const adminNavItems: NavSection[] = [
         href: "/admin/dashboard/abandoned-checkouts",
         icon: "Hourglass",
       },
-      {
-        title: "Wholesale Requests",
-        href: "/admin/dashboard/wholesale-requests",
-        icon: "Boxes",
-      },
+      // Hidden while the /wholesale page is off (see WHOLESALE_PAGE_ENABLED)
+      // {
+      //   title: "Wholesale Requests",
+      //   href: "/admin/dashboard/wholesale-requests",
+      //   icon: "Boxes",
+      // },
       {
         title: "Blocked Numbers",
         href: "/admin/dashboard/blocked-numbers",
@@ -294,18 +295,47 @@ export const adminNavItems: NavSection[] = [
     ],
   },
   {
-    title: "Expenses",
+    title: "Purchases",
     items: [
-      {
-        title: "Expenses",
-        href: "/admin/dashboard/expenses",
-        icon: "Wallet",
-      },
-      {
-        title: "Expense Categories",
-        href: "/admin/dashboard/expense-categories",
-        icon: "Tags",
-      },
+      { title: "Purchases", href: "/admin/dashboard/purchases", icon: "ShoppingBag" },
+      { title: "Add Purchase", href: "/admin/dashboard/purchases/add", icon: "PackagePlus" },
+      { title: "Purchase Returns", href: "/admin/dashboard/purchase-returns", icon: "Undo2" },
+    ],
+  },
+  {
+    title: "Accounting",
+    items: [
+      { title: "Accounts", href: "/admin/dashboard/accounts", icon: "Landmark" },
+      { title: "Money Transfers", href: "/admin/dashboard/money-transfers", icon: "ArrowRightLeft" },
+      { title: "Expenses", href: "/admin/dashboard/expenses", icon: "Wallet" },
+      { title: "Expense Categories", href: "/admin/dashboard/expense-categories", icon: "Tags" },
+      { title: "Balance Sheet", href: "/admin/dashboard/balance-sheet", icon: "Scale" },
+      { title: "Account Statement", href: "/admin/dashboard/account-statement", icon: "ScrollText" },
+      { title: "Accounting Settings", href: "/admin/dashboard/accounting-settings", icon: "Settings2" },
+    ],
+  },
+  {
+    title: "HRM",
+    items: [
+      { title: "Departments", href: "/admin/dashboard/departments", icon: "Network" },
+      { title: "Employees", href: "/admin/dashboard/employees", icon: "IdCard" },
+      { title: "Attendance", href: "/admin/dashboard/attendance", icon: "CalendarCheck" },
+      { title: "Leave & Holidays", href: "/admin/dashboard/holidays", icon: "CalendarDays" },
+      { title: "Payroll", href: "/admin/dashboard/payroll", icon: "Banknote" },
+      { title: "HRM Settings", href: "/admin/dashboard/hrm-settings", icon: "Clock" },
+    ],
+  },
+  {
+    title: "ERP Reports",
+    items: [
+      { title: "Profit & Loss (ERP)", href: "/admin/dashboard/erp-reports/profit-loss", icon: "TrendingUp" },
+      { title: "Purchase Reports", href: "/admin/dashboard/erp-reports/purchase", icon: "ShoppingBag" },
+      { title: "Sale Reports", href: "/admin/dashboard/erp-reports/sale", icon: "BarChart3" },
+      { title: "Payment Report", href: "/admin/dashboard/erp-reports/payments", icon: "CreditCard" },
+      { title: "Due Report", href: "/admin/dashboard/erp-reports/due", icon: "AlarmClock" },
+      { title: "Supplier Report", href: "/admin/dashboard/erp-reports/supplier", icon: "Factory" },
+      { title: "Inventory Reports", href: "/admin/dashboard/erp-reports/inventory", icon: "Boxes" },
+      { title: "HRM Reports", href: "/admin/dashboard/erp-reports/hrm", icon: "UsersRound" },
     ],
   },
   {

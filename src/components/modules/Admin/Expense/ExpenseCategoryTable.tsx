@@ -7,7 +7,9 @@ import { useServerManagedDataTableSearch } from "@/hooks/useServerManagedDatatab
 import { getMyExpenseCategories } from "@/services/expense.services";
 import { PaginationMeta } from "@/types/api.types";
 import { IExpenseCategory } from "@/types/expense.types";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import CsvImportDialog from "@/components/shared/CsvImportDialog";
+import { importExpenseCategories } from "@/services/erp.services";
 import { useSearchParams } from "next/navigation";
 import CreateExpenseCategoryFormModal from "./CreateExpenseCategoryFormModal";
 import DeleteExpenseCategoryConfirmationDialog from "./DeleteExpenseCategoryConfirmationDialog";
@@ -23,6 +25,7 @@ const ExpenseCategoryTable = ({
   initialQueryString: string;
 }) => {
   const searchParams = useSearchParams();
+  const queryClient = useQueryClient();
   const {
     editingItem,
     deletingItem,
@@ -91,7 +94,21 @@ const ExpenseCategoryTable = ({
           debounceMs: 700,
           onDebouncedChange: handleDebouncedSearchChange,
         }}
-        toolbarAction={<CreateExpenseCategoryFormModal />}
+        toolbarAction={
+          <div className="flex items-center gap-2">
+            <CsvImportDialog
+              title="Import expense categories"
+              description="Rows are matched by code: an existing code is updated, a new or empty code creates a category."
+              sampleHeader="code,name"
+              sampleRow="10000001,Office rent"
+              sampleFilename="expense-categories-sample.csv"
+              requiredNote="Required column: name. Leave code empty to generate one."
+              onImport={importExpenseCategories}
+              onImported={() => void queryClient.invalidateQueries({ queryKey: ["expense-categories"] })}
+            />
+            <CreateExpenseCategoryFormModal />
+          </div>
+        }
         meta={meta}
         actions={tableActions}
       />

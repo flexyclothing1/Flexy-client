@@ -5,8 +5,8 @@ import { Suspense, useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { productToGtmItem, pushEcommerceEvent, pushGtmEvent } from "@/lib/gtm";
-import { getAllProducts } from "@/services/product.services";
-import { getAllCategories } from "@/services/category.services";
+import { getAllProducts } from "@/services/public.services";
+import { getAllCategories } from "@/services/public.services";
 import SubcategoryStrip from "./SubcategoryStrip";
 import Pagination from "@/components/shared/Pagination";
 import ProductCard from "@/components/modules/Home/ProductCard";
@@ -264,7 +264,7 @@ function ProductListingContent() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div className="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
       {initialCategories.length === 1 && (
         <SubcategoryStrip categoryId={initialCategories[0]} />
       )}
@@ -329,9 +329,6 @@ function ProductListingContent() {
                   <SelectItem value="price_desc" className="font-medium">
                     Price: High to Low
                   </SelectItem>
-                  <SelectItem value="popularity" className="font-medium">
-                    Most Popular
-                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -346,13 +343,13 @@ function ProductListingContent() {
 
           {/* Product Grid */}
           {isLoading || isFetching ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+            <div className="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6 xl:grid-cols-4">
               {[...Array(6)].map((_, i) => (
                 <div
                   key={i}
                   className="space-y-4 bg-muted/10 p-4 rounded-3xl border border-muted/20"
                 >
-                  <Skeleton className="aspect-square w-full rounded-2xl bg-muted/20" />
+                  <Skeleton className="aspect-2/3 w-full rounded-none bg-muted/20" />
                   <Skeleton className="h-6 w-3/4 rounded-lg bg-muted/20" />
                   <Skeleton className="h-10 w-full rounded-xl bg-muted/20" />
                 </div>
@@ -379,7 +376,7 @@ function ProductListingContent() {
               </Button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+            <div className="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6 xl:grid-cols-4">
               {products.map((product: any) => (
                 <ProductCard key={product.id} product={product} />
               ))}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { getAllCategories } from "@/services/category.services";
+import { getAllCategories } from "@/services/public.services";
 import { ICategory } from "@/types/category.types";
 import { Menu, ChevronRight } from "lucide-react";
 import Image from "next/image";

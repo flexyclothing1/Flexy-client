@@ -17,7 +17,7 @@ import { useQuery } from "@tanstack/react-query";
 import { FaFacebookMessenger, FaWhatsapp } from "react-icons/fa";
 import { queryRagService, ingestDataService } from "@/services/rag.services";
 import { getUserInfo } from "@/services/auth.services";
-import { getSiteSettings } from "@/services/siteSetting.services";
+import { getSiteSettings } from "@/services/public.services";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -35,15 +35,19 @@ const INITIAL_MESSAGES: Message[] = [
     id: "welcome",
     role: "bot",
     content:
-      "Hello! I'm your Flexy AI assistant 👋\n\nAsk me anything about our products or categories. I'll find exactly what you're looking for.",
+      "Hello! I'm your Flexy AI assistant 👋\n\nAsk me about products, prices, sizes, outfit ideas for an occasion, delivery, or anything else. Bangla, Banglish or English, all fine!",
   },
 ];
 
 const SUGGESTED_QUERIES = [
-  "What are the best categories?",
+  "What should I wear to an Eid party?",
   "Recommend some fresh products",
   "What's on sale right now?",
+  "How do I choose my size?",
 ];
+
+// How many earlier messages go with each question (the server caps it too)
+const HISTORY_TURNS = 8;
 
 // ─── Contact links (from Site Settings) ──────────────────────────────────────
 
@@ -165,13 +169,17 @@ export default function FloatingChatbot() {
     return messageIdCounter.current;
   };
 
+  // The role only decides whether the admin "sync" button shows inside the
+  // chat panel, so it is fetched the first time the chat opens, not on every
+  // page load (it is a Server Action, and those run one at a time)
+  const roleRequested = useRef(false);
   useEffect(() => {
-    const fetchRole = async () => {
-      const user = await getUserInfo();
-      setUserRole(user?.role || null);
-    };
-    fetchRole();
-  }, []);
+    if (!isOpen || roleRequested.current) return;
+    roleRequested.current = true;
+    getUserInfo()
+      .then((user) => setUserRole(user?.role || null))
+      .catch(() => setUserRole(null));
+  }, [isOpen]);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -203,11 +211,19 @@ export default function FloatingChatbot() {
     if (!text || isQuerying) return;
 
     const userMsg: Message = { id: `user-${getNextId()}`, role: "user", content: text };
+    // The conversation so far (minus the welcome note and error replies)
+    const history = messages
+      .filter((m) => m.id !== "welcome" && !m.isError)
+      .slice(-HISTORY_TURNS)
+      .map((m) => ({
+        role: m.role === "user" ? ("user" as const) : ("assistant" as const),
+        content: m.content,
+      }));
     setMessages((prev) => [...prev, userMsg]);
     setInputValue("");
 
     startQueryTransition(async () => {
-      const res = await queryRagService({ query: text });
+      const res = await queryRagService({ query: text, history });
       
       const botMsg: Message = {
         id: `bot-${getNextId()}`,

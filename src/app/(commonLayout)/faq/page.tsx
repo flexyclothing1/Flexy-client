@@ -9,7 +9,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getPublicFaqs } from "@/services/faq.services";
+import { getPublicFaqs } from "@/services/public.services";
 
 export default function FaqPage() {
   const { data, isLoading } = useQuery({

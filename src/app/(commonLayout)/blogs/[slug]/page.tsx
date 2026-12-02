@@ -36,6 +36,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return {
       title: `${blog.title} | Flexy Journal`,
       description: blog.excerpt || undefined,
+      alternates: { canonical: `/blogs/${blog.slug ?? slug}` },
+      openGraph: {
+        type: "article",
+        url: `/blogs/${blog.slug ?? slug}`,
+        title: blog.title,
+        description: blog.excerpt || undefined,
+        ...(blog.coverImage && { images: [{ url: blog.coverImage, alt: blog.title }] }),
+      },
     };
   } catch {
     return { title: "Article | Flexy Journal" };

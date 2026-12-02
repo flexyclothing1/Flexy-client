@@ -41,6 +41,8 @@ interface DataTableActions<TData> {
   onView?: (data: TData) => void;
   onEdit?: (data: TData) => void;
   onDelete?: (data: TData) => void;
+  // More menu entries, shown between Edit and Delete
+  extra?: { label: string; onClick: (data: TData) => void; hidden?: (data: TData) => boolean }[];
 }
 
 interface DataTableProps<TData> {
@@ -138,6 +140,14 @@ const DataTable = <TData,>({
                       Edit
                     </DropdownMenuItem>
                   )}
+
+                  {actions.extra
+                    ?.filter((item) => !item.hidden?.(rowData))
+                    .map((item) => (
+                      <DropdownMenuItem key={item.label} onClick={() => item.onClick(rowData)}>
+                        {item.label}
+                      </DropdownMenuItem>
+                    ))}
 
                   {actions.onDelete && (
                     <DropdownMenuItem

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { getHomePromo } from "@/services/homePromo.services";
+import { getHomePromo } from "@/services/public.services";
 
 // Wide banner above "All Products", set from Dashboard → Pages → Home.
 // Hidden when empty or switched off.

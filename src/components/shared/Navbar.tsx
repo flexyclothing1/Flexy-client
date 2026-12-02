@@ -21,7 +21,6 @@ import {
   User,
   X,
   FileDown,
-  Boxes,
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -45,7 +44,7 @@ import { useCart } from "@/providers/CartProvider";
 import { useWishlist } from "@/providers/WishlistProvider";
 import { ThemeToggle } from "./ThemeToggle";
 import ProductSearch from "./navbar/ProductSearch";
-import { getSampleWorks } from "@/services/sampleWork.services";
+import { getSampleWorks } from "@/services/public.services";
 import { sampleWorkViewUrl } from "@/lib/sampleWork";
 import TrackOrderPopover from "./navbar/TrackOrderPopover";
 import WishlistSheet from "./navbar/WishlistSheet";
@@ -337,13 +336,14 @@ const Navbar = ({ userInfo, className, siteSettings }: NavbarProps) => {
           </Link>
 
           <div className="flex shrink-0 items-center">
+            {/* Wholesale page is hidden for now (see WHOLESALE_PAGE_ENABLED)
             <Link
               href="/wholesale"
               className="mr-1 flex items-center gap-1 rounded-full bg-primary px-2.5 py-1.5 text-xs font-bold text-primary-foreground transition-colors hover:bg-brand-red hover:text-white"
             >
               <Boxes className="size-3.5" />
               Wholesale
-            </Link>
+            </Link> */}
             <Button
               variant="ghost"
               size="icon"

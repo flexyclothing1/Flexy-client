@@ -71,6 +71,28 @@ const PAGE_RULES: [string, PageRule][] = [
 
   ["/admin/dashboard/suppliers", "supplier.view"],
 
+  ["/admin/dashboard/purchases/add", "purchase.create"],
+  ["/admin/dashboard/purchases", ["purchase.view", "purchase.payment"]],
+  ["/admin/dashboard/purchase-returns", "purchaseReturn.manage"],
+
+  ["/admin/dashboard/accounts", "account.view"],
+  ["/admin/dashboard/money-transfers", "moneyTransfer.manage"],
+  ["/admin/dashboard/balance-sheet", ["account.view", "report.view"]],
+  ["/admin/dashboard/account-statement", ["account.view", "report.view"]],
+  ["/admin/dashboard/accounting-settings", "setting.manage"],
+
+  ["/admin/dashboard/departments", "department.manage"],
+  ["/admin/dashboard/employees", ["employee.view", "employee.manage"]],
+  ["/admin/dashboard/attendance", "attendance.manage"],
+  // Anyone may request leave
+  ["/admin/dashboard/holidays", null],
+  ["/admin/dashboard/payroll", "payroll.manage"],
+  ["/admin/dashboard/hrm-settings", "hrm.setting"],
+
+  ["/admin/dashboard/erp-reports/hrm", ["report.view", "attendance.manage", "payroll.manage"]],
+  ["/admin/dashboard/erp-reports/supplier", ["report.view", "supplier.view"]],
+  ["/admin/dashboard/erp-reports", "report.view"],
+
   ["/admin/dashboard/warehouses", "warehouse.view"],
   ["/admin/dashboard/stock-movements", ["warehouse.view", "report.view"]],
   ["/admin/dashboard/transfers", "transfer.manage"],

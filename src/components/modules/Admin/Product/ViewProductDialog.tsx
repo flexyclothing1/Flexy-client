@@ -51,7 +51,7 @@ const ViewProductDialog = ({
               <div className="space-y-4">
                 <div className="space-y-2">
                   <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Main Image</h3>
-                  <div className="relative aspect-square w-full overflow-hidden rounded-lg border bg-muted shadow-sm">
+                  <div className="relative aspect-2/3 w-full overflow-hidden rounded-lg border bg-muted shadow-sm">
                     {product.images && product.images.length > 0 ? (
                       <Image
                         src={product.images[0]}
@@ -72,7 +72,7 @@ const ViewProductDialog = ({
                     <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Other Images</h3>
                     <div className="flex gap-2 flex-wrap">
                       {product.images.slice(1).map((img, index) => (
-                        <div key={index} className="relative aspect-square w-20 overflow-hidden rounded-lg border bg-muted shadow-sm">
+                        <div key={index} className="relative aspect-2/3 w-20 overflow-hidden rounded-lg border bg-muted shadow-sm">
                           <Image src={img} alt={`${product.name} ${index + 1}`} fill sizes="80px" className="object-cover" />
                         </div>
                       ))}

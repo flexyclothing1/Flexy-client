@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
-import { getHeroSliders } from "@/services/heroSlider.services";
+import { getHeroSliders } from "@/services/public.services";
 
 // Wraps an image in a link only when the admin set one
 function MaybeLink({
@@ -101,7 +101,7 @@ export default function HeroCarousel() {
   }, [slides, current]);
 
   if (!isLoaded) {
-    return <div className="aspect-2/1 rounded-2xl bg-muted animate-pulse md:aspect-3/1" />;
+    return <div className="aspect-2/1 w-full bg-muted animate-pulse md:aspect-3/1" />;
   }
 
   if (slides.length === 0) return null;
@@ -109,7 +109,7 @@ export default function HeroCarousel() {
   return (
     <section
       aria-label="Featured offers"
-      className="relative aspect-2/1 w-full overflow-hidden rounded-2xl md:aspect-3/1"
+      className="relative aspect-2/1 w-full overflow-hidden md:aspect-3/1"
     >
       <div
         className={`flex h-full ${animate ? "transition-transform duration-700" : ""}`}

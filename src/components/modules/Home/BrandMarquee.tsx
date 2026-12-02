@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { getBrands } from "@/services/brand.services";
+import { getBrands } from "@/services/public.services";
 
 // Brand logos scrolling right-to-left in an endless loop. The list is rendered
 // twice back to back and the track slides by exactly half its width, so the

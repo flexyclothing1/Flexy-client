@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, Star } from "lucide-react";
 import SectionHeading from "@/components/shared/SectionHeading";
-import { getTestimonials } from "@/services/testimonial.services";
+import { getTestimonials } from "@/services/public.services";
 import { ITestimonial } from "@/types/testimonial.types";
 import { cn } from "@/lib/utils";
 

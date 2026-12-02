@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/accordion";
 import SectionHeading from "@/components/shared/SectionHeading";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getPublicFaqs } from "@/services/faq.services";
+import { getPublicFaqs } from "@/services/public.services";
 
 export default function FaqSection() {
   const { data, isLoading } = useQuery({

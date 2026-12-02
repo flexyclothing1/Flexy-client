@@ -2,8 +2,12 @@ import ProductListing from "@/components/modules/Product/ProductListing";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Explore Products | Flexy",
-  description: "Find the best deals on electronics, fashion, and more at Flexy.",
+  title: "Shop All Clothing Online in Bangladesh | Flexy",
+  description:
+    "Browse Flexy's full collection of clothing for men, women and kids: coats, jeans, t-shirts, dresses and more, with cash on delivery across Bangladesh.",
+  // Filtered and sorted views (?categoryId=, ?sortBy=, ?page=) all point here
+  alternates: { canonical: "/products" },
+  openGraph: { url: "/products" },
 };
 
 export default function ProductsPage() {

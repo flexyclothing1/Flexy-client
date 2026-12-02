@@ -146,7 +146,7 @@ export default function WholesaleLanding({ phone }: { phone: string | null }) {
           className="pointer-events-none absolute -left-32 -top-32 size-[420px] rounded-full bg-[#d7141f]/25 blur-[120px]"
         />
 
-        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-10 sm:px-6 md:py-14 lg:grid-cols-2 lg:px-8">
+        <div className="relative mx-auto grid max-w-8xl items-center gap-12 px-4 py-10 sm:px-6 md:py-14 lg:grid-cols-2 lg:px-8">
           <div>
             <span className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#d7141f]/40 bg-[#d7141f]/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#ff4d57]">
               <span className="size-1.5 rounded-full bg-[#ff4d57]" />
@@ -193,7 +193,7 @@ export default function WholesaleLanding({ phone }: { phone: string | null }) {
 
         {categories.length > 0 && (
           <div className="relative border-t border-white/10">
-            <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-8 gap-y-3 px-4 py-5 text-sm font-semibold uppercase tracking-wider text-neutral-400">
+            <div className="mx-auto flex max-w-8xl flex-wrap items-center justify-center gap-x-8 gap-y-3 px-4 py-5 text-sm font-semibold uppercase tracking-wider text-neutral-400">
               {categories.map(({ name }) => (
                 <span key={name} className="flex items-center gap-2">
                   <PackageCheck className="size-4 text-[#ff4d57]" /> {name}
@@ -205,7 +205,7 @@ export default function WholesaleLanding({ phone }: { phone: string | null }) {
       </section>
 
       {/* Why Flexy */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+      <section className="mx-auto max-w-8xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
         <SectionHeading
           eyebrow="Why Flexy"
           title="Why buy wholesale"
@@ -230,7 +230,7 @@ export default function WholesaleLanding({ phone }: { phone: string | null }) {
 
       {/* Who we work with */}
       <section className="bg-muted/50">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+        <div className="mx-auto max-w-8xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
           <SectionHeading
             eyebrow="Who We Serve"
             title="Whatever your business,"
@@ -254,7 +254,7 @@ export default function WholesaleLanding({ phone }: { phone: string | null }) {
 
       {/* How it works */}
       <section className="bg-[#0a0a0a] text-white">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+        <div className="mx-auto max-w-8xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
           <SectionHeading eyebrow="Process" title="How it" highlight="works" dark />
           <ol className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map((step, i) => (
@@ -286,7 +286,7 @@ export default function WholesaleLanding({ phone }: { phone: string | null }) {
       </section>
 
       {/* FAQ + form */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+      <section className="mx-auto max-w-8xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-5 lg:gap-14">
           <div className="lg:col-span-2">
             <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-brand-red">

@@ -25,7 +25,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { getAllCategories } from "@/services/category.services";
+import { getAllCategories } from "@/services/public.services";
 import { logoutUser } from "@/services/auth.services";
 import { getDefaultDashboardRoute, getProfileRoute } from "@/lib/authUtils";
 import { ICategory } from "@/types/category.types";

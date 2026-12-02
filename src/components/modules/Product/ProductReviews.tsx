@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import { getProductReviews } from "@/services/review.services";
+import { getProductReviews } from "@/services/public.services";
 import { useQuery } from "@tanstack/react-query";
 import { Star, User } from "lucide-react";
 import { format } from "date-fns";

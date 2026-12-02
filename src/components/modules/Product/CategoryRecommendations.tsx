@@ -1,22 +1,18 @@
 "use client";
 
-import { getAllProducts } from "@/services/product.services";
-import { useEffect, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
-import { Grid2x2 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { ArrowRight } from "lucide-react";
+import { getAllProducts } from "@/services/public.services";
+import { IProduct } from "@/components/modules/Admin/Product/productColumns";
+import { Skeleton } from "@/components/ui/skeleton";
+import SectionTitle from "@/components/shared/SectionTitle";
+import ProductCard from "@/components/modules/Home/ProductCard";
 
-interface RecommendedProduct {
-  id: string;
-  name: string;
-  slug: string;
-  shortDescription?: string;
-  sellPrice: number;
-  regularPrice?: number;
-  images: string[];
-  category?: { name: string };
-}
+const SHOWN = 4;
 
+// "You Might Also Like" under the product page: other products from the same
+// category, in the same card and grid as the homepage.
 export default function CategoryRecommendations({
   categoryId,
   currentProductId,
@@ -24,119 +20,42 @@ export default function CategoryRecommendations({
   categoryId: string;
   currentProductId: string;
 }) {
-  const [products, setProducts] = useState<RecommendedProduct[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { data, isLoading } = useQuery({
+    queryKey: ["products", "related", categoryId],
+    queryFn: () => getAllProducts({ categoryId, limit: String(SHOWN + 1), view: "card" }),
+    staleTime: 10 * 60 * 1000,
+    enabled: !!categoryId,
+  });
 
-  useEffect(() => {
-    const fetchRecommendations = async () => {
-      if (!categoryId) return;
-      setLoading(true);
-      try {
-        const res = await getAllProducts({ categoryId, limit: "10", view: "card" });
-        if (res.success && res.data?.length > 0) {
-          const filtered = res.data.filter((p: any) => p.id !== currentProductId).slice(0, 4);
-          setProducts(filtered);
-        }
-      } catch (error) {
-        console.error("Error fetching category recommendations:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchRecommendations();
-  }, [categoryId, currentProductId]);
+  const products = ((data?.data || []) as IProduct[])
+    .filter((p) => p.id !== currentProductId)
+    .slice(0, SHOWN);
 
-  if (!loading && products.length === 0) return null;
+  if (!isLoading && products.length === 0) return null;
 
   return (
-    <div className="mt-12 mb-8">
-      {/* Header */}
-      <div className="flex items-center gap-3 mb-6">
-        <div className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-xs font-black uppercase tracking-widest shadow-md">
-          <Grid2x2 className="size-3 fill-current" />
-          Related Products
-        </div>
-        <h3 className="text-xl font-black text-slate-900 dark:text-white">
-          You Might Also Like
-        </h3>
+    <section aria-label="Related products" className="mt-12 mb-8">
+      <div className="mb-6 flex items-center justify-between gap-4">
+        <SectionTitle title="You Might Also Like" />
+        <Link
+          href={`/products?categoryId=${categoryId}`}
+          className="flex shrink-0 items-center gap-1.5 text-sm font-semibold text-foreground transition-colors hover:text-primary"
+        >
+          More Products <ArrowRight className="h-4 w-4" />
+        </Link>
       </div>
 
-      {/* Grid */}
-      {loading ? (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {[...Array(4)].map((_, i) => (
-            <div key={i} className="rounded-2xl bg-muted animate-pulse h-64" />
-          ))}
-        </div>
-      ) : (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {products.map((product) => {
-            const discount =
-              product.regularPrice && product.regularPrice > product.sellPrice
-                ? Math.round(
-                    ((product.regularPrice - product.sellPrice) /
-                      product.regularPrice) *
-                      100,
-                  )
-                : null;
-
-            return (
-              <Link
-                key={product.id}
-                href={`/products/${product.slug}`}
-                className="group rounded-2xl border bg-card hover:shadow-lg hover:-translate-y-1 transition-all duration-300 overflow-hidden"
-              >
-                {/* Image */}
-                <div className="relative aspect-square bg-muted overflow-hidden">
-                  <Image
-                    src={product.images?.[0] || "/placeholder.png"}
-                    alt={product.name}
-                    fill
-                    sizes="(max-width: 768px) 50vw, 25vw"
-                    className="object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  {/* Second image fades in on hover */}
-                  {product.images?.[1] && (
-                    <Image
-                      src={product.images[1]}
-                      alt=""
-                      fill
-                      sizes="(max-width: 768px) 50vw, 25vw"
-                      className="object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-                    />
-                  )}
-                  {discount && (
-                    <div className="absolute top-2 left-2 bg-red-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full">
-                      -{discount}%
-                    </div>
-                  )}
-                </div>
-
-                {/* Info */}
-                <div className="p-3 space-y-1">
-                  <p className="text-[10px] text-muted-foreground uppercase tracking-tight font-bold">
-                    {product.category?.name}
-                  </p>
-                  <p className="font-bold text-sm leading-tight line-clamp-2">
-                    {product.name}
-                  </p>
-                  <div className="flex items-baseline gap-1.5 pt-1">
-                    <span className="font-black text-primary">
-                      ৳{product.sellPrice.toFixed(0)}
-                    </span>
-                    {product.regularPrice &&
-                      product.regularPrice > product.sellPrice && (
-                        <span className="text-xs text-muted-foreground line-through">
-                          ৳{product.regularPrice.toFixed(0)}
-                        </span>
-                      )}
-                  </div>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
-      )}
-    </div>
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6 lg:grid-cols-4">
+        {isLoading
+          ? [...Array(SHOWN)].map((_, i) => (
+              <div key={i} className={i === 3 ? "space-y-3 md:hidden lg:block" : "space-y-3"}>
+                <Skeleton className="aspect-2/3 w-full rounded-none" />
+                <Skeleton className="h-4 w-3/4" />
+                <Skeleton className="h-4 w-1/3" />
+              </div>
+            ))
+          : products.map((product) => <ProductCard key={product.id} product={product} />)}
+      </div>
+    </section>
   );
 }

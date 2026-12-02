@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Package, Search, X } from "lucide-react";
-import { getAllProducts } from "@/services/product.services";
+import { getAllProducts } from "@/services/public.services";
 import { IProduct } from "@/components/modules/Admin/Product/productColumns";
 import { cn } from "@/lib/utils";
 

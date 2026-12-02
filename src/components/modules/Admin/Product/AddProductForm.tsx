@@ -819,7 +819,7 @@ export default function AddProductForm() {
 
               <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
                 {previews.map((preview, index) => (
-                  <div key={index} className="relative aspect-square rounded-xl overflow-hidden border bg-muted group">
+                  <div key={index} className="relative aspect-2/3 rounded-xl overflow-hidden border bg-muted group">
                     <Image src={preview} alt={`Preview ${index + 1}`} fill className="object-cover" />
                     <Button
                       type="button"
@@ -839,11 +839,12 @@ export default function AddProductForm() {
                 ))}
 
                 {images.length < 5 && (
-                  <label className="relative aspect-square rounded-xl upload-zone flex flex-col items-center justify-center gap-2 cursor-pointer group">
+                  <label className="relative aspect-2/3 rounded-xl upload-zone flex flex-col items-center justify-center gap-2 cursor-pointer group">
                     <div className="upload-icon p-3">
                       <Upload className="h-6 w-6" />
                     </div>
                     <span className="text-xs font-semibold text-primary">Select Images</span>
+                    <span className="text-[10px] text-muted-foreground">1200 × 1800 px (2:3)</span>
                     <input type="file" accept="image/*" multiple className="hidden" onChange={handleImageChange} />
                   </label>
                 )}

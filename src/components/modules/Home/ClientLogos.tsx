@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import SectionHeading from "@/components/shared/SectionHeading";
-import { getClientLogos } from "@/services/clientLogo.services";
+import { getClientLogos } from "@/services/public.services";
 
 const tileClass =
   "flex aspect-square w-20 items-center justify-center rounded-xl bg-white p-2 ring-1 ring-black/5 transition-all hover:shadow-md hover:ring-primary/40 md:w-28";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { getHomepageCategorySections } from "@/services/homeCategorySection.services";
+import { getHomepageCategorySections } from "@/services/public.services";
 import { ProductSlider } from "./HighlightProductSlider";
 
 // One product row per category the admin picked, in the New Arrivals style

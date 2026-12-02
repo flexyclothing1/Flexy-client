@@ -12,6 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -38,6 +39,7 @@ interface EditExpenseCategoryFormModalProps {
 
 const getInitialValues = (category: IExpenseCategory | null) => ({
   name: category?.name || "",
+  code: category?.code || "",
   isActive: category?.isActive !== undefined ? String(category.isActive) : "true",
 });
 
@@ -55,7 +57,7 @@ const EditExpenseCategoryFormModal = ({
       payload,
     }: {
       id: string;
-      payload: { name: string; isActive: boolean };
+      payload: { name: string; code?: string; isActive: boolean };
     }) => updateExpenseCategory(id, payload),
   });
 
@@ -67,7 +69,11 @@ const EditExpenseCategoryFormModal = ({
       try {
         const result = await mutateAsync({
           id: category.id,
-          payload: { name: value.name, isActive: value.isActive === "true" },
+          payload: {
+            name: value.name,
+            ...(value.code.trim() && { code: value.code.trim() }),
+            isActive: value.isActive === "true",
+          },
         });
 
         if (!result.success) {
@@ -121,6 +127,24 @@ const EditExpenseCategoryFormModal = ({
               validators={{ onChange: expenseCategoryZodSchema.shape.name }}
             >
               {(field) => <AppField field={field} label="Category Name" />}
+            </form.Field>
+
+            <form.Field name="code">
+              {(field) => (
+                <div className="space-y-1.5">
+                  <Label>Code</Label>
+                  <div className="flex gap-2">
+                    <Input value={field.state.value} onChange={(e) => field.handleChange(e.target.value)} className="font-mono" />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => field.handleChange(String(Math.floor(Math.random() * 100_000_000)).padStart(8, "0"))}
+                    >
+                      Generate
+                    </Button>
+                  </div>
+                </div>
+              )}
             </form.Field>
 
             <form.Field name="isActive">

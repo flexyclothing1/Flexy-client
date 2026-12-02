@@ -36,21 +36,58 @@ import {
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
+import { getSupplierPayments } from "@/services/erp.services";
+import { PAYMENT_METHODS } from "../Erp/erpUtils";
+import { SimpleTable } from "../Erp/ReportParts";
+import PurchaseReturnTable from "../Purchase/PurchaseReturnTable";
+import PurchaseTable from "../Purchase/PurchaseTable";
 import SupplierFormModal from "./SupplierFormModal";
 import { formatTaka } from "./supplierColumns";
 
 const TABS = ["Ledger", "Purchases", "Payments", "Returns"] as const;
 type Tab = (typeof TABS)[number];
 
-const EmptyTab = ({ label }: { label: string }) => (
-  <div className="flex h-48 flex-col items-center justify-center gap-2 rounded-xl border border-dashed text-center">
-    <ReceiptText className="size-6 text-muted-foreground" />
-    <p className="font-semibold">No {label.toLowerCase()} yet</p>
-    <p className="max-w-sm text-sm text-muted-foreground">
-      {label} from this supplier will show here once the Purchase module is added.
-    </p>
-  </div>
-);
+// Payments made to this supplier across all purchases
+const PaymentsTab = ({ supplierId }: { supplierId: string }) => {
+  const { data, isLoading } = useQuery({
+    queryKey: ["supplier", supplierId, "payments"],
+    queryFn: () => getSupplierPayments(supplierId, { limit: "200" }),
+  });
+  const payments = data?.data ?? [];
+  if (!isLoading && payments.length === 0) {
+    return (
+      <div className="flex h-40 flex-col items-center justify-center gap-2 rounded-xl border border-dashed text-center">
+        <ReceiptText className="size-6 text-muted-foreground" />
+        <p className="font-semibold">No payments yet</p>
+      </div>
+    );
+  }
+  return (
+    <SimpleTable
+      isLoading={isLoading}
+      rows={payments}
+      rowKey={(p) => p.id}
+      columns={[
+        { header: "Date", cell: (p) => <span className="text-xs">{format(new Date(p.date), "MMM d, yyyy")}</span> },
+        { header: "Reference", cell: (p) => <span className="font-mono text-xs">{p.reference}</span> },
+        {
+          header: "Purchase",
+          cell: (p) =>
+            p.purchase ? (
+              <Link href={`/admin/dashboard/purchases/${p.purchase.id}`} className="font-mono text-xs hover:underline">
+                {p.purchase.referenceNo}
+              </Link>
+            ) : (
+              "—"
+            ),
+        },
+        { header: "Account", cell: (p) => p.account.name },
+        { header: "Method", cell: (p) => PAYMENT_METHODS[p.method] },
+        { header: "Amount", align: "right", cell: (p) => <span className="font-semibold">{formatTaka(p.amount)}</span> },
+      ]}
+    />
+  );
+};
 
 const LedgerTab = ({ supplierId }: { supplierId: string }) => {
   const [from, setFrom] = useState("");
@@ -336,7 +373,10 @@ export default function SupplierProfile({ id }: { id: string }) {
           ))}
         </div>
 
-        {tab === "Ledger" ? <LedgerTab supplierId={supplier.id} /> : <EmptyTab label={tab} />}
+        {tab === "Ledger" && <LedgerTab supplierId={supplier.id} />}
+        {tab === "Purchases" && <PurchaseTable supplierId={supplier.id} />}
+        {tab === "Payments" && <PaymentsTab supplierId={supplier.id} />}
+        {tab === "Returns" && <PurchaseReturnTable supplierId={supplier.id} />}
       </div>
 
       {editing && (

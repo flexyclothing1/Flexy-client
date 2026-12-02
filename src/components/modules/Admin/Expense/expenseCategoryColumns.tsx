@@ -7,6 +7,11 @@ import { format } from "date-fns";
 
 export const expenseCategoryColumns: ColumnDef<IExpenseCategory>[] = [
   {
+    accessorKey: "code",
+    header: "Code",
+    cell: ({ row }) => <span className="font-mono text-xs">{row.original.code}</span>,
+  },
+  {
     accessorKey: "name",
     header: "Name",
     cell: ({ row }) => (

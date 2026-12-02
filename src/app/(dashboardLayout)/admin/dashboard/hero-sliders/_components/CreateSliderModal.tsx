@@ -26,7 +26,7 @@ const COPY: Record<SliderType, { button: string; title: string; hint: string }> 
   SLIDE: {
     button: "Add Slide",
     title: "Upload New Slide",
-    hint: "Image or video. Rotates in the main slider. Use 1800 × 600 px (ratio 3:1). Keep text and faces away from the edges. Videos play muted and move on when they end; keep them short (under 30s) and small (MP4).",
+    hint: "Image or video. Rotates in the main slider. Use 1920 × 640 px (ratio 3:1). Keep text and faces inside the middle 1280px; mobile shows a 2:1 crop and cuts 320px from each side. Videos play muted and move on when they end; keep them short (under 30s) and small (MP4).",
   },
   BANNER: {
     button: "Add Banner",

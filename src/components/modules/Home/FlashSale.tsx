@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { getPublicFlashSale } from "@/services/flashSale.services";
+import { getPublicFlashSale } from "@/services/public.services";
 import ProductCard from "./ProductCard";
 import { Clock, Zap } from "lucide-react";
 import { useState, useEffect } from "react";
@@ -13,8 +13,8 @@ interface TimeLeft {
   seconds: number;
 }
 
-const getTimeLeft = (endTime: string): TimeLeft => {
-  const diff = new Date(endTime).getTime() - Date.now();
+const getTimeLeft = (endTime: string, now: number): TimeLeft => {
+  const diff = new Date(endTime).getTime() - now;
   if (diff <= 0) return { hours: 0, minutes: 0, seconds: 0 };
 
   const hours = Math.floor(diff / (1000 * 60 * 60));
@@ -34,22 +34,17 @@ export default function FlashSale() {
   const flashSale = data?.data;
   const endTime = flashSale?.endTime;
 
-  const [timeLeft, setTimeLeft] = useState<TimeLeft | null>(null);
+  // The clock ticks once a second; the countdown is worked out from it while
+  // rendering, so no state has to be reset when the sale or its end changes
+  const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
-    if (!endTime) {
-      setTimeLeft(null);
-      return;
-    }
-
-    setTimeLeft(getTimeLeft(endTime));
-
-    const timer = setInterval(() => {
-      setTimeLeft(getTimeLeft(endTime));
-    }, 1000);
-
+    if (!endTime) return;
+    const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, [endTime]);
+
+  const timeLeft = endTime ? getTimeLeft(endTime, now) : null;
 
   if (isLoading) {
     return null;

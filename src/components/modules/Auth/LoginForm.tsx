@@ -22,6 +22,14 @@ import Link from "next/link";
 import { useState } from "react";
 import { pushGtmEvent } from "@/lib/gtm";
 
+// Demo accounts shown as one-click login buttons. These ship in the public
+// JS bundle, so set this to false before handing the site to real customers.
+const SHOW_DEMO_LOGIN = true;
+const DEMO_ACCOUNTS = [
+  { label: "User", email: "user@gmail.com", password: "password1234" },
+  { label: "Admin", email: "flexybd@gmail.com", password: "password2468" },
+];
+
 interface LoginFormProps {
   redirectPath?: string;
 }
@@ -84,6 +92,37 @@ const LoginForm = ({ redirectPath }: LoginFormProps) => {
       </CardHeader>
 
       <CardContent>
+        {SHOW_DEMO_LOGIN && (
+          <div className="mb-5 rounded-lg border border-dashed p-3">
+            <p className="mb-2 text-center text-xs font-medium text-muted-foreground">
+              Demo login (one click)
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              {DEMO_ACCOUNTS.map((account) => (
+                <Button
+                  key={account.label}
+                  type="button"
+                  variant="secondary"
+                  className="h-auto flex-col gap-0.5 py-2"
+                  disabled={isPending || isRedirecting}
+                  onClick={() => {
+                    form.setFieldValue("email", account.email);
+                    form.setFieldValue("password", account.password);
+                    form.handleSubmit();
+                  }}
+                >
+                  <span className="font-semibold">
+                    Login as {account.label}
+                  </span>
+                  <span className="text-[11px] font-normal text-muted-foreground">
+                    {account.email}
+                  </span>
+                </Button>
+              ))}
+            </div>
+          </div>
+        )}
+
         <form
           method="POST"
           action="#"

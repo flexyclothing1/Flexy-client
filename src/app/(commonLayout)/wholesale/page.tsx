@@ -1,6 +1,8 @@
 import { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { getSiteSettings } from "@/services/siteSetting.services";
 import WholesaleLanding from "./_components/WholesaleLanding";
+import { WHOLESALE_PAGE_ENABLED } from "./_components/wholesaleOptions";
 
 export const metadata: Metadata = {
   title: "Wholesale Shoes in Bangladesh | Flexy",
@@ -9,6 +11,7 @@ export const metadata: Metadata = {
 };
 
 export default async function WholesalePage() {
+  if (!WHOLESALE_PAGE_ENABLED) notFound();
   const siteSettings = (await getSiteSettings()).data;
   return <WholesaleLanding phone={siteSettings?.phone ?? null} />;
 }

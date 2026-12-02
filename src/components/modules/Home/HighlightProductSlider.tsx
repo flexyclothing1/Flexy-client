@@ -1,85 +1,23 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, ChevronLeft, ChevronRight, Package } from "lucide-react";
-import { getAllProducts } from "@/services/product.services";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { getAllProducts } from "@/services/public.services";
 import { IProduct } from "@/components/modules/Admin/Product/productColumns";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { ProductHighlight } from "@/lib/productHighlights";
 import SectionTitle from "@/components/shared/SectionTitle";
+import ProductCard from "./ProductCard";
 
 const PRODUCT_COUNT = 12;
 const SLIDE_EVERY_MS = 3000;
 
-const formatPrice = (value: number) =>
-  `৳${Math.round(value).toLocaleString("en-US")}`;
-
 // Cards visible at once; must match the basis-* classes on each slide below
 const getPerView = (width: number) =>
-  width >= 1280 ? 5 : width >= 1024 ? 4 : width >= 768 ? 3 : 2;
-
-function SliderCard({ product }: { product: IProduct }) {
-  const href = `/products/${product.slug}`;
-  const hasDiscount = product.regularPrice > product.sellPrice;
-
-  return (
-    <div className="group flex h-full flex-col border bg-card p-3 transition-shadow hover:shadow-lg">
-      <Link
-        href={href}
-        className="relative aspect-square w-full overflow-hidden bg-white"
-      >
-        {product.images?.[0] ? (
-          <>
-            <Image
-              src={product.images[0]}
-              alt={product.name}
-              fill
-              sizes="(min-width: 1280px) 18vw, (min-width: 1024px) 23vw, (min-width: 768px) 30vw, 48vw"
-              className="object-cover transition-transform duration-300 group-hover:scale-105"
-            />
-            {/* Second image fades in on hover */}
-            {product.images[1] && (
-              <Image
-                src={product.images[1]}
-                alt=""
-                fill
-                sizes="(min-width: 1280px) 18vw, (min-width: 1024px) 23vw, (min-width: 768px) 30vw, 48vw"
-                className="object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-              />
-            )}
-          </>
-        ) : (
-          <div className="flex h-full w-full items-center justify-center">
-            <Package className="h-10 w-10 text-muted-foreground/40" />
-          </div>
-        )}
-      </Link>
-
-      <div className="mt-3 flex flex-1 flex-col gap-2">
-        <Link href={href}>
-          <h3 className="line-clamp-2 text-sm font-bold text-foreground transition-colors hover:text-primary">
-            {product.name}
-          </h3>
-        </Link>
-
-        <div className="mt-auto flex flex-wrap items-baseline gap-x-2">
-          <span className="text-base font-bold text-foreground">
-            {formatPrice(product.sellPrice)}
-          </span>
-          {hasDiscount && (
-            <span className="text-sm text-muted-foreground line-through">
-              {formatPrice(product.regularPrice)}
-            </span>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
+  width >= 1024 ? 4 : width >= 768 ? 3 : 2;
 
 interface HighlightProductSliderProps {
   highlight: ProductHighlight;
@@ -123,7 +61,7 @@ export function ProductSlider({
   products,
   isLoading = false,
 }: ProductSliderProps) {
-  const [perView, setPerView] = useState(5);
+  const [perView, setPerView] = useState(4);
   const [index, setIndex] = useState(0);
   const [animate, setAnimate] = useState(true);
   const [paused, setPaused] = useState(false);
@@ -186,27 +124,49 @@ export function ProductSlider({
     <section aria-label={title}>
       <div className="mb-6 flex items-center justify-between gap-4">
         <SectionTitle title={title} />
-        <Link
-          href={moreHref}
-          className="flex shrink-0 items-center gap-1.5 text-sm font-semibold text-foreground transition-colors hover:text-primary"
-        >
-          More Products <ArrowRight className="h-4 w-4" />
-        </Link>
+        <div className="flex shrink-0 items-center gap-3">
+          <Link
+            href={moreHref}
+            className="flex items-center gap-1.5 text-sm font-semibold text-foreground transition-colors hover:text-primary"
+          >
+            More Products <ArrowRight className="h-4 w-4" />
+          </Link>
+          {/* Row arrows live up here so they don't sit on the cards' own image arrows */}
+          {canSlide && !isLoading && (
+            <div className="hidden gap-2 sm:flex">
+              <button
+                type="button"
+                onClick={goPrev}
+                aria-label="Previous products"
+                className="flex h-9 w-9 items-center justify-center rounded-full border bg-background transition-colors hover:bg-muted"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={goNext}
+                aria-label="Next products"
+                className="flex h-9 w-9 items-center justify-center rounded-full border bg-background transition-colors hover:bg-muted"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
       {isLoading ? (
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-          {Array.from({ length: 5 }).map((_, i) => (
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
             <div
               key={i}
               className={cn(
-                "space-y-3 border p-3",
+                "space-y-3",
                 i >= 2 && "hidden md:block",
                 i >= 3 && "md:hidden lg:block",
-                i >= 4 && "lg:hidden xl:block",
               )}
             >
-              <Skeleton className="aspect-square w-full" />
+              <Skeleton className="aspect-2/3 w-full rounded-none" />
               <Skeleton className="h-4 w-3/4" />
               <Skeleton className="h-5 w-1/2" />
             </div>
@@ -214,7 +174,6 @@ export function ProductSlider({
         </div>
       ) : (
         <div
-          className="relative"
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
         >
@@ -230,35 +189,15 @@ export function ProductSlider({
               {slides.map((product, i) => (
                 <div
                   key={`${product.id}-${i}`}
-                  className="shrink-0 basis-1/2 px-2 md:basis-1/3 lg:basis-1/4 xl:basis-1/5"
+                  className="shrink-0 basis-1/2 px-2 md:basis-1/3 lg:basis-1/4"
                   aria-hidden={i >= products.length}
                 >
-                  <SliderCard product={product} />
+                  <ProductCard product={product} />
                 </div>
               ))}
             </div>
           </div>
 
-          {canSlide && (
-            <>
-              <button
-                type="button"
-                onClick={goPrev}
-                aria-label="Previous products"
-                className="absolute -left-2 top-1/3 rounded-full bg-background/90 p-2 shadow-md ring-1 ring-black/5 transition hover:scale-105 md:-left-4"
-              >
-                <ChevronLeft className="h-5 w-5" />
-              </button>
-              <button
-                type="button"
-                onClick={goNext}
-                aria-label="Next products"
-                className="absolute -right-2 top-1/3 rounded-full bg-background/90 p-2 shadow-md ring-1 ring-black/5 transition hover:scale-105 md:-right-4"
-              >
-                <ChevronRight className="h-5 w-5" />
-              </button>
-            </>
-          )}
         </div>
       )}
     </section>
